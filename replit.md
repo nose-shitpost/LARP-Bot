@@ -1,0 +1,64 @@
+# Overview
+
+This is a Discord bot designed for ticket management and INE (Mexican National Electoral Institute) document assistance for CDMX (Mexico City) and EDOMEX (State of Mexico) communities. The bot provides an interactive ticket system with multiple categories including general support, reports, suggestions, and INE document help. It features automated ticket management with inactivity timeouts, staff role permissions, and a comprehensive database for storing both ticket information and INE user data.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Bot Framework
+- **Discord.js v14**: Modern Discord API wrapper providing slash commands, button interactions, and embed support
+- **Node.js Runtime**: Event-driven architecture with modular command and event handling
+- **Slash Commands**: Modern Discord interaction system replacing traditional prefix commands
+
+## Database Layer
+- **SQLite3**: Lightweight embedded database for local data persistence
+- **Two-table Schema**: 
+  - `tickets` table for ticket lifecycle management (creation, status tracking, timestamps)
+  - `ine_data` table for Mexican electoral document storage with user association
+- **Promise-based Operations**: Asynchronous database operations with error handling
+
+## Ticket System Architecture
+- **Category-based Organization**: Four predefined ticket types (general support, reports, suggestions, INE help)
+- **Channel-based Isolation**: Each ticket creates a private Discord channel with role-based permissions
+- **Auto-cleanup Mechanism**: 24-hour inactivity timer with automatic ticket closure
+- **State Management**: Open/closed status tracking with activity timestamps
+
+## Permission System
+- **Role-based Access Control**: Staff role configuration for ticket management
+- **Channel Permissions**: Dynamic permission overwrites for ticket privacy
+- **Command Restrictions**: Admin-only commands protected by Discord permission flags
+
+## Interactive Components
+- **Button-driven Interface**: React-based ticket creation through Discord buttons
+- **Embed-rich Messages**: Consistent visual formatting with color-coded status indicators
+- **Real-time Updates**: Activity tracking updates for ticket engagement monitoring
+
+## Configuration Management
+- **Environment Variables**: Sensitive data (tokens, IDs) stored in .env file
+- **Centralized Config**: Shared configuration object for colors, timeouts, and categories
+- **Modular Structure**: Separated utilities, commands, and event handlers for maintainability
+
+# External Dependencies
+
+## Core Dependencies
+- **discord.js**: Discord API interaction library for bot functionality
+- **sqlite3**: Database engine for local data storage
+- **dotenv**: Environment variable management for configuration
+
+## Discord Platform Integration
+- **Discord Gateway**: Real-time event streaming for message and interaction handling
+- **Discord REST API**: HTTP-based operations for channel/role management
+- **Discord Slash Commands**: Modern command registration and execution system
+
+## Development Environment
+- **Node.js**: JavaScript runtime environment
+- **NPM**: Package management and dependency resolution
+
+## Optional External Services
+- **Logging Channel**: Configurable Discord channel for audit trail logging
+- **Custom Emoji Support**: External emoji URLs for enhanced visual presentation
+
+The architecture emphasizes modularity, with clear separation between database operations, Discord interactions, and business logic, enabling easy maintenance and feature expansion.
