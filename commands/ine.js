@@ -163,7 +163,7 @@ async function handleVer(interaction) {
             { name: '👤 Nombre', value: ineData.nombre, inline: true },
             { name: '👤 Apellido', value: ineData.apellido, inline: true },
             { name: '🏙️ Ciudad', value: ineData.ciudad, inline: true },
-            { name: '🎂 Edad', value: ineData.edad.toString(), inline: true },
+            { name: '🎂 Edad', value: ineData.edad ? ineData.edad.toString() : 'No especificado', inline: true },
             { name: '🎮 Foto Roblox', value: ineData.foto_roblox || 'No especificado', inline: true },
             { name: '👮 Creado por', value: `<@${ineData.created_by}>`, inline: true },
             { name: '📅 Fecha de creación', value: new Date(ineData.created_at).toLocaleDateString('es-MX'), inline: true }
