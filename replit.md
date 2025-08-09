@@ -1,6 +1,6 @@
 # Overview
 
-This is a Discord bot designed for ticket management and INE documentation for the Los Ángeles RP community. The bot provides an interactive ticket system with three main categories: Soporte General, Asuntos Internos, and Propietarios. It features automated ticket management with inactivity timeouts, staff role permissions, and a comprehensive database for storing both ticket information and INE user data with Roblox integration.
+This is a Discord bot designed for ticket management and identity documentation for the Los Ángeles RP community. The bot provides an interactive ticket system with three main categories: Soporte General, Asuntos Internos, and Propietarios. It features automated ticket management with inactivity timeouts, staff role permissions, and a comprehensive database for storing both ticket information and identity user data with Roblox integration.
 
 # User Preferences
 
@@ -17,7 +17,7 @@ Preferred communication style: Simple, everyday language.
 - **SQLite3**: Lightweight embedded database for local data persistence
 - **Two-table Schema**: 
   - `tickets` table for ticket lifecycle management (creation, status tracking, timestamps)
-  - `ine_data` table for Mexican electoral document storage with user association
+  - `ine_data` table for Los Angeles identity document storage with user association
 - **Promise-based Operations**: Asynchronous database operations with error handling
 
 ## Ticket System Architecture

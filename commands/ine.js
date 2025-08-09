@@ -5,14 +5,14 @@ const { colors } = require('../config');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('ine')
-        .setDescription('Gestión de datos INE')
+        .setDescription('Gestión de documentos de identidad')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('crear')
-                .setDescription('Crear un nuevo registro INE')
+                .setDescription('Crear un nuevo registro de identidad')
                 .addUserOption(option =>
                     option.setName('usuario')
-                        .setDescription('Usuario para el que crear el INE')
+                        .setDescription('Usuario para el que crear el documento')
                         .setRequired(true))
                 .addStringOption(option =>
                     option.setName('nombre')
@@ -24,7 +24,7 @@ module.exports = {
                         .setRequired(true))
                 .addStringOption(option =>
                     option.setName('ciudad')
-                        .setDescription('Ciudad de residencia')
+                        .setDescription('Distrito de Los Angeles')
                         .setRequired(true))
                 .addIntegerOption(option =>
                     option.setName('edad')
@@ -39,7 +39,7 @@ module.exports = {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('ver')
-                .setDescription('Ver información INE de un usuario')
+                .setDescription('Ver información de identidad de un usuario')
                 .addUserOption(option =>
                     option.setName('usuario')
                         .setDescription('Usuario del que ver la información')
@@ -47,7 +47,7 @@ module.exports = {
         .addSubcommand(subcommand =>
             subcommand
                 .setName('borrar')
-                .setDescription('Borrar registro INE de un usuario')
+                .setDescription('Borrar registro de identidad de un usuario')
                 .addUserOption(option =>
                     option.setName('usuario')
                         .setDescription('Usuario del que borrar el registro')
@@ -101,7 +101,7 @@ async function handleCrear(interaction) {
         const errorEmbed = new EmbedBuilder()
             .setColor(colors.warning)
             .setTitle('⚠️ Registro Existente')
-            .setDescription(`El usuario ${usuario} ya tiene un registro INE. Usa el comando \`/ine borrar\` primero si deseas crear uno nuevo.`)
+            .setDescription(`El usuario ${usuario} ya tiene un registro. Usa el comando \`/ine borrar\` primero si deseas crear uno nuevo.`)
             .setTimestamp();
 
         return await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
@@ -121,12 +121,12 @@ async function handleCrear(interaction) {
 
     const successEmbed = new EmbedBuilder()
         .setColor(colors.success)
-        .setTitle('✅ INE Creado Exitosamente')
-        .setDescription(`Se ha creado el registro INE para ${usuario}`)
+        .setTitle('✅ Documento de Identidad Creado')
+        .setDescription(`Se ha creado el registro para ${usuario}`)
         .addFields([
             { name: '👤 Nombre', value: nombre, inline: true },
             { name: '👤 Apellido', value: apellido, inline: true },
-            { name: '🏙️ Ciudad', value: ciudad, inline: true },
+            { name: '🏙️ Distrito', value: ciudad, inline: true },
             { name: '🎂 Edad', value: edad.toString(), inline: true },
             { name: '🎮 Foto Roblox', value: fotoRoblox || 'No especificado', inline: true },
             { name: '👮 Creado por', value: `<@${interaction.user.id}>`, inline: true }
@@ -149,7 +149,7 @@ async function handleVer(interaction) {
         const notFoundEmbed = new EmbedBuilder()
             .setColor(colors.warning)
             .setTitle('❌ No Encontrado')
-            .setDescription(`No se encontró ningún registro INE para ${usuario}.`)
+            .setDescription(`No se encontró ningún registro para ${usuario}.`)
             .setTimestamp();
 
         return await interaction.reply({ embeds: [notFoundEmbed], ephemeral: true });
@@ -157,16 +157,16 @@ async function handleVer(interaction) {
 
     const infoEmbed = new EmbedBuilder()
         .setColor(colors.info)
-        .setTitle('📄 Información INE')
-        .setDescription(`Registro INE de ${usuario}`)
+        .setTitle('📄 Información de Identidad')
+        .setDescription(`Registro de identidad de ${usuario}`)
         .addFields([
             { name: '👤 Nombre', value: ineData.nombre, inline: true },
             { name: '👤 Apellido', value: ineData.apellido, inline: true },
-            { name: '🏙️ Ciudad', value: ineData.ciudad, inline: true },
+            { name: '🏙️ Distrito', value: ineData.ciudad, inline: true },
             { name: '🎂 Edad', value: ineData.edad ? ineData.edad.toString() : 'No especificado', inline: true },
             { name: '🎮 Foto Roblox', value: ineData.foto_roblox || 'No especificado', inline: true },
             { name: '👮 Creado por', value: `<@${ineData.created_by}>`, inline: true },
-            { name: '📅 Fecha de creación', value: new Date(ineData.created_at).toLocaleDateString('es-MX'), inline: true }
+            { name: '📅 Fecha de creación', value: new Date(ineData.created_at).toLocaleDateString('es-US'), inline: true }
         ])
         .setTimestamp();
 
@@ -186,7 +186,7 @@ async function handleBorrar(interaction) {
         const notFoundEmbed = new EmbedBuilder()
             .setColor(colors.warning)
             .setTitle('❌ No Encontrado')
-            .setDescription(`No se encontró ningún registro INE para ${usuario}.`)
+            .setDescription(`No se encontró ningún registro para ${usuario}.`)
             .setTimestamp();
 
         return await interaction.reply({ embeds: [notFoundEmbed], ephemeral: true });
@@ -198,10 +198,10 @@ async function handleBorrar(interaction) {
         const successEmbed = new EmbedBuilder()
             .setColor(colors.success)
             .setTitle('✅ Registro Eliminado')
-            .setDescription(`Se ha eliminado exitosamente el registro INE de ${usuario}.`)
+            .setDescription(`Se ha eliminado exitosamente el registro de ${usuario}.`)
             .addFields([
                 { name: '👮 Eliminado por', value: `<@${interaction.user.id}>`, inline: true },
-                { name: '📅 Fecha de eliminación', value: new Date().toLocaleDateString('es-MX'), inline: true }
+                { name: '📅 Fecha de eliminación', value: new Date().toLocaleDateString('es-US'), inline: true }
             ])
             .setTimestamp();
 
