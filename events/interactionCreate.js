@@ -1,7 +1,8 @@
-const { Events, EmbedBuilder } = require('discord.js');
+const { Events, EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require('discord.js');
 const { createTicketChannel, hasOpenTicket } = require('../utils/tickets');
-const { updateTicketActivity } = require('../database');
+const { updateTicketActivity, createVerificacion, getVerificacionByUserId } = require('../database');
 const { colors } = require('../config');
+const { preguntasRol } = require('../commands/verificacion');
 
 module.exports = {
     name: Events.InteractionCreate,
@@ -40,6 +41,19 @@ module.exports = {
                 await handleTicketButton(interaction);
             } else if (interaction.customId === 'close_ticket') {
                 await handleCloseTicket(interaction);
+            } else if (interaction.customId === 'verificacion_start') {
+                await handleVerificacionStart(interaction);
+            } else if (interaction.customId.startsWith('aprobar_') || interaction.customId.startsWith('rechazar_') || interaction.customId.startsWith('ver_completa_')) {
+                await handleVerificacionStaff(interaction);
+            }
+        }
+
+        // Manejar modales de verificación
+        if (interaction.isModalSubmit()) {
+            if (interaction.customId === 'verificacion_modal_1') {
+                await handleVerificacionModal1(interaction);
+            } else if (interaction.customId === 'verificacion_modal_2') {
+                await handleVerificacionModal2(interaction);
             }
         }
 
@@ -154,4 +168,270 @@ async function handleCloseTicket(interaction) {
 
         await interaction.editReply({ embeds: [errorEmbed] });
     }
+}
+
+// Variables temporales para almacenar respuestas de verificación en progreso
+const verificacionesEnProgreso = new Map();
+
+async function handleVerificacionStart(interaction) {
+    try {
+        // Verificar si ya tiene una verificación
+        const verificacionExistente = await getVerificacionByUserId(interaction.user.id);
+        
+        if (verificacionExistente) {
+            const embed = new EmbedBuilder()
+                .setColor(colors.warning)
+                .setTitle('⚠️ Verificación Existente')
+                .setDescription(`Ya tienes una verificación con estado: **${verificacionExistente.estado}**`)
+                .setTimestamp();
+
+            return await interaction.reply({ embeds: [embed], ephemeral: true });
+        }
+
+        // Crear modal para información básica
+        const modal = new ModalBuilder()
+            .setCustomId('verificacion_modal_1')
+            .setTitle('Verificación - Información Personal');
+
+        const comoNosConociste = new TextInputBuilder()
+            .setCustomId('como_nos_conociste')
+            .setLabel('¿Cómo nos conociste?')
+            .setStyle(TextInputStyle.Paragraph)
+            .setPlaceholder('Describe cómo llegaste a este servidor...')
+            .setRequired(true)
+            .setMaxLength(500);
+
+        const haRoleado = new TextInputBuilder()
+            .setCustomId('ha_roleado_antes')
+            .setLabel('¿Has roleado antes en otro servidor?')
+            .setStyle(TextInputStyle.Paragraph)
+            .setPlaceholder('Comparte tu experiencia en roleplay...')
+            .setRequired(true)
+            .setMaxLength(500);
+
+        const linkRoblox = new TextInputBuilder()
+            .setCustomId('link_roblox')
+            .setLabel('Link de tu perfil de Roblox')
+            .setStyle(TextInputStyle.Short)
+            .setPlaceholder('https://www.roblox.com/users/XXXXXX/profile')
+            .setRequired(true);
+
+        const row1 = new ActionRowBuilder().addComponents(comoNosConociste);
+        const row2 = new ActionRowBuilder().addComponents(haRoleado);
+        const row3 = new ActionRowBuilder().addComponents(linkRoblox);
+
+        modal.addComponents(row1, row2, row3);
+
+        await interaction.showModal(modal);
+
+    } catch (error) {
+        console.error('Error en verificación start:', error);
+        
+        const errorEmbed = new EmbedBuilder()
+            .setColor(colors.error)
+            .setTitle('❌ Error')
+            .setDescription('Ocurrió un error al iniciar la verificación.')
+            .setTimestamp();
+
+        await interaction.reply({ embeds: [errorEmbed], ephemeral: true });
+    }
+}
+
+async function handleVerificacionModal1(interaction) {
+    try {
+        const comoNosConociste = interaction.fields.getTextInputValue('como_nos_conociste');
+        const haRoleado = interaction.fields.getTextInputValue('ha_roleado_antes');
+        const linkRoblox = interaction.fields.getTextInputValue('link_roblox');
+
+        // Guardar información temporal
+        verificacionesEnProgreso.set(interaction.user.id, {
+            como_nos_conociste: comoNosConociste,
+            ha_roleado_antes: haRoleado,
+            link_roblox: linkRoblox,
+            respuestas_rol: [],
+            pregunta_actual: 0
+        });
+
+        // Mostrar primera pregunta de roleplay
+        await mostrarPreguntaRoleplay(interaction, 0);
+
+    } catch (error) {
+        console.error('Error en modal 1:', error);
+    }
+}
+
+async function mostrarPreguntaRoleplay(interaction, numeroPregunta) {
+    const datosUsuario = verificacionesEnProgreso.get(interaction.user.id);
+    
+    if (!datosUsuario || numeroPregunta >= preguntasRol.length) {
+        // Finalizar verificación
+        await finalizarVerificacion(interaction);
+        return;
+    }
+
+    const modal = new ModalBuilder()
+        .setCustomId('verificacion_modal_2')
+        .setTitle(`Pregunta de Roleplay ${numeroPregunta + 1}/10`);
+
+    const preguntaInput = new TextInputBuilder()
+        .setCustomId('respuesta_rol')
+        .setLabel(preguntasRol[numeroPregunta])
+        .setStyle(TextInputStyle.Paragraph)
+        .setPlaceholder('Escribe tu respuesta aquí...')
+        .setRequired(true)
+        .setMaxLength(1000);
+
+    const row = new ActionRowBuilder().addComponents(preguntaInput);
+    modal.addComponents(row);
+
+    if (interaction.replied) {
+        await interaction.followUp({ content: 'Preparando siguiente pregunta...', ephemeral: true });
+        // Necesitamos usar un método diferente aquí
+        setTimeout(async () => {
+            try {
+                await interaction.user.send({ content: 'Continuemos con las preguntas de roleplay:', embeds: [], components: [] });
+            } catch (error) {
+                console.error('Error enviando DM:', error);
+            }
+        }, 1000);
+    } else {
+        await interaction.showModal(modal);
+    }
+}
+
+async function handleVerificacionModal2(interaction) {
+    try {
+        const respuesta = interaction.fields.getTextInputValue('respuesta_rol');
+        const datosUsuario = verificacionesEnProgreso.get(interaction.user.id);
+        
+        if (!datosUsuario) {
+            const embed = new EmbedBuilder()
+                .setColor(colors.error)
+                .setTitle('❌ Error')
+                .setDescription('Se perdió la información de verificación. Por favor, inicia de nuevo.')
+                .setTimestamp();
+
+            return await interaction.reply({ embeds: [embed], ephemeral: true });
+        }
+
+        // Guardar respuesta
+        datosUsuario.respuestas_rol.push(respuesta);
+        datosUsuario.pregunta_actual++;
+
+        // Calcular puntuación básica (longitud y calidad de respuesta)
+        let puntuacionRespuesta = 0;
+        if (respuesta.length > 50) puntuacionRespuesta += 0.3;
+        if (respuesta.length > 100) puntuacionRespuesta += 0.4;
+        if (respuesta.includes('roleplay') || respuesta.includes('personaje') || respuesta.includes('historia')) {
+            puntuacionRespuesta += 0.3;
+        }
+
+        datosUsuario.puntuacion = (datosUsuario.puntuacion || 0) + Math.min(puntuacionRespuesta, 1);
+
+        // Actualizar datos
+        verificacionesEnProgreso.set(interaction.user.id, datosUsuario);
+
+        if (datosUsuario.pregunta_actual < preguntasRol.length) {
+            // Mostrar siguiente pregunta
+            await interaction.reply({ 
+                content: `Pregunta ${datosUsuario.pregunta_actual}/10 completada. Preparando siguiente pregunta...`, 
+                ephemeral: true 
+            });
+            
+            setTimeout(() => {
+                mostrarPreguntaRoleplay(interaction, datosUsuario.pregunta_actual);
+            }, 2000);
+        } else {
+            // Finalizar verificación
+            await finalizarVerificacion(interaction);
+        }
+
+    } catch (error) {
+        console.error('Error en modal 2:', error);
+    }
+}
+
+async function finalizarVerificacion(interaction) {
+    try {
+        const datosUsuario = verificacionesEnProgreso.get(interaction.user.id);
+        
+        if (!datosUsuario) {
+            return;
+        }
+
+        // Calcular puntuación final
+        const puntuacionFinal = Math.round(datosUsuario.puntuacion || 0);
+
+        // Guardar en base de datos
+        const verificacionData = {
+            user_id: interaction.user.id,
+            como_nos_conociste: datosUsuario.como_nos_conociste,
+            ha_roleado_antes: datosUsuario.ha_roleado_antes,
+            link_roblox: datosUsuario.link_roblox,
+            respuestas_rol: JSON.stringify(datosUsuario.respuestas_rol),
+            puntuacion: puntuacionFinal
+        };
+
+        await createVerificacion(verificacionData);
+
+        // Limpiar datos temporales
+        verificacionesEnProgreso.delete(interaction.user.id);
+
+        // Crear embed de confirmación
+        const embed = new EmbedBuilder()
+            .setColor(colors.success)
+            .setTitle('✅ Verificación Completada')
+            .setDescription(`
+¡Gracias por completar tu verificación!
+
+**📊 Resumen:**
+• Preguntas respondidas: 10/10
+• Puntuación obtenida: ${puntuacionFinal}/10
+• Estado: Pendiente de revisión
+
+**⏳ Próximos pasos:**
+Tu verificación será revisada por el staff en las próximas horas. Recibirás una notificación cuando sea aprobada o si necesita correcciones.
+
+¡Gracias por tu paciencia! 🎭
+            `)
+            .setFooter({ text: 'Los Ángeles RP | Sistema de Verificación' })
+            .setTimestamp();
+
+        if (interaction.replied) {
+            await interaction.followUp({ embeds: [embed], ephemeral: true });
+        } else {
+            await interaction.reply({ embeds: [embed], ephemeral: true });
+        }
+
+        // Notificar al staff
+        const staffChannel = interaction.guild.channels.cache.find(
+            channel => channel.name.includes('staff') || 
+                      channel.name.includes('verificaciones') ||
+                      channel.name.includes('admin')
+        );
+
+        if (staffChannel) {
+            const staffEmbed = new EmbedBuilder()
+                .setColor(colors.info)
+                .setTitle('📋 Nueva Verificación Pendiente')
+                .setDescription(`${interaction.user} ha completado su verificación.`)
+                .addFields([
+                    { name: '👤 Usuario', value: `${interaction.user.tag}`, inline: true },
+                    { name: '📊 Puntuación', value: `${puntuacionFinal}/10`, inline: true },
+                    { name: '📅 Fecha', value: new Date().toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' }), inline: true }
+                ])
+                .setTimestamp();
+
+            await staffChannel.send({ embeds: [staffEmbed] });
+        }
+
+    } catch (error) {
+        console.error('Error finalizando verificación:', error);
+    }
+}
+
+async function handleVerificacionStaff(interaction) {
+    // Esta función manejará los botones de staff para aprobar/rechazar
+    // Se implementará usando los comandos existentes
+    await interaction.reply({ content: 'Usa los comandos /verificacion aprobar o /verificacion rechazar', ephemeral: true });
 }

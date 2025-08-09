@@ -31,6 +31,21 @@ function initDatabase() {
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`);
 
+    // Tabla para almacenar verificaciones
+    db.run(`CREATE TABLE IF NOT EXISTS verificaciones (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL UNIQUE,
+        como_nos_conociste TEXT NOT NULL,
+        ha_roleado_antes TEXT NOT NULL,
+        link_roblox TEXT NOT NULL,
+        respuestas_rol TEXT NOT NULL,
+        puntuacion INTEGER DEFAULT 0,
+        estado TEXT DEFAULT 'pendiente',
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        reviewed_by TEXT,
+        reviewed_at DATETIME
+    )`);
+
     console.log('✅ Base de datos inicializada correctamente');
 }
 
@@ -134,6 +149,61 @@ function deleteINE(userId) {
     });
 }
 
+// Funciones para verificaciones
+function createVerificacion(verificacionData) {
+    return new Promise((resolve, reject) => {
+        const { user_id, como_nos_conociste, ha_roleado_antes, link_roblox, respuestas_rol, puntuacion } = verificacionData;
+        db.run(
+            `INSERT INTO verificaciones (user_id, como_nos_conociste, ha_roleado_antes, link_roblox, respuestas_rol, puntuacion) 
+             VALUES (?, ?, ?, ?, ?, ?)`,
+            [user_id, como_nos_conociste, ha_roleado_antes, link_roblox, respuestas_rol, puntuacion],
+            function(err) {
+                if (err) reject(err);
+                else resolve(this.lastID);
+            }
+        );
+    });
+}
+
+function getVerificacionByUserId(userId) {
+    return new Promise((resolve, reject) => {
+        db.get(
+            `SELECT * FROM verificaciones WHERE user_id = ?`,
+            [userId],
+            function(err, row) {
+                if (err) reject(err);
+                else resolve(row);
+            }
+        );
+    });
+}
+
+function getPendingVerificaciones() {
+    return new Promise((resolve, reject) => {
+        db.all(
+            `SELECT * FROM verificaciones WHERE estado = 'pendiente' ORDER BY created_at ASC`,
+            [],
+            function(err, rows) {
+                if (err) reject(err);
+                else resolve(rows);
+            }
+        );
+    });
+}
+
+function updateVerificacionEstado(userId, estado, reviewedBy) {
+    return new Promise((resolve, reject) => {
+        db.run(
+            `UPDATE verificaciones SET estado = ?, reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP WHERE user_id = ?`,
+            [estado, reviewedBy, userId],
+            function(err) {
+                if (err) reject(err);
+                else resolve(this.changes);
+            }
+        );
+    });
+}
+
 module.exports = {
     initDatabase,
     getDatabase,
@@ -143,5 +213,9 @@ module.exports = {
     getInactiveTickets,
     createINE,
     getINEByUserId,
-    deleteINE
+    deleteINE,
+    createVerificacion,
+    getVerificacionByUserId,
+    getPendingVerificaciones,
+    updateVerificacionEstado
 };

@@ -1,6 +1,6 @@
 # Overview
 
-This is a Discord bot designed for ticket management and identity documentation for the Los Ángeles RP community. The bot provides an interactive ticket system with three main categories: Soporte General, Asuntos Internos, and Propietarios. It features automated ticket management with inactivity timeouts, staff role permissions, and a comprehensive database for storing both ticket information and identity user data with Roblox integration.
+This is a Discord bot designed for ticket management, identity documentation, and member verification for the Los Ángeles RP community. The bot provides an interactive ticket system with three main categories: Soporte General, Asuntos Internos, and Propietarios. It features automated ticket management with inactivity timeouts, staff role permissions, a comprehensive verification system with roleplay questions, and a database for storing ticket information, identity user data, and verification responses with Roblox integration.
 
 # User Preferences
 
@@ -15,16 +15,24 @@ Preferred communication style: Simple, everyday language.
 
 ## Database Layer
 - **SQLite3**: Lightweight embedded database for local data persistence
-- **Two-table Schema**: 
+- **Three-table Schema**: 
   - `tickets` table for ticket lifecycle management (creation, status tracking, timestamps)
   - `ine_data` table for Los Angeles identity document storage with user association
+  - `verificaciones` table for member verification process with roleplay assessment
 - **Promise-based Operations**: Asynchronous database operations with error handling
 
 ## Ticket System Architecture
-- **Category-based Organization**: Four predefined ticket types (general support, reports, suggestions, INE help)
+- **Category-based Organization**: Three predefined ticket types (general support, internal affairs, owners)
 - **Channel-based Isolation**: Each ticket creates a private Discord channel with role-based permissions
 - **Auto-cleanup Mechanism**: 24-hour inactivity timer with automatic ticket closure
 - **State Management**: Open/closed status tracking with activity timestamps
+
+## Verification System Architecture
+- **Multi-step Process**: Sequential modal-based data collection system
+- **Roleplay Assessment**: 10 comprehensive questions testing RP knowledge and experience
+- **Scoring Algorithm**: Automated scoring based on response quality and length
+- **Staff Review Interface**: Commands for reviewing, approving, and rejecting applications
+- **State Tracking**: Pending, approved, and rejected status management with timestamps
 
 ## Permission System
 - **Role-based Access Control**: Staff role configuration for ticket management
