@@ -3,16 +3,29 @@ const { colors } = require('../config');
 const { createVerificacion, getVerificacionByUserId, getPendingVerificaciones, updateVerificacionEstado } = require('../database');
 
 const preguntasRol = [
-    "¿Qué es el metagaming y por qué está prohibido?",
+    "Pregunta 1: ¿Qué es el metagaming?",
+    "Pregunta 2: Tu personaje muere en RP",
+    "Pregunta 3: ¿Qué es romper el rol?",
+    "Pregunta 4: Diferencia entre IC y OOC",
+    "Pregunta 5: Jugador rompe reglas RP",
+    "Pregunta 6: Desarrollar historias",
+    "Pregunta 7: ¿Qué es powergaming?",
+    "Pregunta 8: Conflicto entre personajes",
+    "Pregunta 9: Coherencia del personaje",
+    "Pregunta 10: Ambiente RP positivo"
+];
+
+const preguntasCompletas = [
+    "¿Qué es el metagaming y por qué está prohibido en el roleplay?",
     "¿Cómo reaccionarías si tu personaje muere en roleplay?",
-    "¿Qué significa 'romper el rol' (break character)?",
+    "¿Qué significa 'romper el rol' (break character) y cómo lo evitas?",
     "¿Cómo describirías la diferencia entre IC (In Character) y OOC (Out of Character)?",
     "¿Qué harías si otro jugador no respeta las reglas del roleplay?",
-    "¿Cómo desarrollarías una historia con otros personajes?",
-    "¿Qué es el powergaming y cómo lo evitarías?",
-    "¿Cómo manejarías un conflicto entre tu personaje y otro?",
-    "¿Por qué es importante mantener la coherencia del personaje?",
-    "¿Cómo contribuirías a crear un ambiente de roleplay positivo?"
+    "¿Cómo desarrollarías una historia colaborativa con otros personajes?",
+    "¿Qué es el powergaming y cómo lo evitarías en tus interacciones?",
+    "¿Cómo manejarías un conflicto entre tu personaje y otro jugador?",
+    "¿Por qué es importante mantener la coherencia del personaje en todo momento?",
+    "¿Cómo contribuirías a crear un ambiente de roleplay positivo y respetuoso?"
 ];
 
 module.exports = {
@@ -367,7 +380,7 @@ async function mostrarVerificacion(interaction, verificacion, usuario) {
 
     // Agregar algunas respuestas de ejemplo
     const respuestasTexto = respuestas.slice(0, 3).map((resp, index) => 
-        `**P${index + 1}:** ${preguntasRol[index]}\n**R:** ${resp}`
+        `**P${index + 1}:** ${preguntasCompletas[index]}\n**R:** ${resp}`
     ).join('\n\n');
 
     embed.addFields([
@@ -420,3 +433,4 @@ async function mostrarListaVerificaciones(interaction, verificaciones) {
 
 // Exportar también las preguntas para usar en el manejador de interacciones
 module.exports.preguntasRol = preguntasRol;
+module.exports.preguntasCompletas = preguntasCompletas;

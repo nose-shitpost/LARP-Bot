@@ -2,7 +2,6 @@ const { Events, EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, Ac
 const { createTicketChannel, hasOpenTicket } = require('../utils/tickets');
 const { updateTicketActivity, createVerificacion, getVerificacionByUserId } = require('../database');
 const { colors } = require('../config');
-const { preguntasRol } = require('../commands/verificacion');
 
 module.exports = {
     name: Events.InteractionCreate,
@@ -43,6 +42,8 @@ module.exports = {
                 await handleCloseTicket(interaction);
             } else if (interaction.customId === 'verificacion_start') {
                 await handleVerificacionStart(interaction);
+            } else if (interaction.customId === 'continuar_preguntas') {
+                await handleContinuarPreguntas(interaction);
             } else if (interaction.customId.startsWith('aprobar_') || interaction.customId.startsWith('rechazar_') || interaction.customId.startsWith('ver_completa_')) {
                 await handleVerificacionStaff(interaction);
             }
@@ -173,6 +174,34 @@ async function handleCloseTicket(interaction) {
 // Variables temporales para almacenar respuestas de verificación en progreso
 const verificacionesEnProgreso = new Map();
 
+// Preguntas de roleplay (labels cortos para Discord)
+const preguntasRol = [
+    "Pregunta 1: ¿Qué es el metagaming?",
+    "Pregunta 2: Tu personaje muere en RP",
+    "Pregunta 3: ¿Qué es romper el rol?",
+    "Pregunta 4: Diferencia entre IC y OOC",
+    "Pregunta 5: Jugador rompe reglas RP",
+    "Pregunta 6: Desarrollar historias",
+    "Pregunta 7: ¿Qué es powergaming?",
+    "Pregunta 8: Conflicto entre personajes",
+    "Pregunta 9: Coherencia del personaje",
+    "Pregunta 10: Ambiente RP positivo"
+];
+
+// Preguntas completas (para placeholders)
+const preguntasCompletas = [
+    "¿Qué es el metagaming y por qué está prohibido en el roleplay?",
+    "¿Cómo reaccionarías si tu personaje muere en roleplay?",
+    "¿Qué significa 'romper el rol' (break character) y cómo lo evitas?",
+    "¿Cómo describirías la diferencia entre IC (In Character) y OOC (Out of Character)?",
+    "¿Qué harías si otro jugador no respeta las reglas del roleplay?",
+    "¿Cómo desarrollarías una historia colaborativa con otros personajes?",
+    "¿Qué es el powergaming y cómo lo evitarías en tus interacciones?",
+    "¿Cómo manejarías un conflicto entre tu personaje y otro jugador?",
+    "¿Por qué es importante mantener la coherencia del personaje en todo momento?",
+    "¿Cómo contribuirías a crear un ambiente de roleplay positivo y respetuoso?"
+];
+
 async function handleVerificacionStart(interaction) {
     try {
         // Verificar si ya tiene una verificación
@@ -252,8 +281,36 @@ async function handleVerificacionModal1(interaction) {
             pregunta_actual: 0
         });
 
-        // Mostrar primera pregunta de roleplay
-        await mostrarPreguntaRoleplay(interaction, 0);
+        // Responder al modal y luego mostrar confirmación
+        const confirmEmbed = new EmbedBuilder()
+            .setColor(colors.success)
+            .setTitle('✅ Información Personal Registrada')
+            .setDescription(`
+¡Perfecto! Ahora comenzaremos con las 10 preguntas de roleplay.
+
+**📝 Información registrada:**
+• Cómo nos conociste: ✅
+• Experiencia previa: ✅
+• Link de Roblox: ✅
+
+**🎭 Siguientes pasos:**
+Responderás 10 preguntas sobre roleplay. Cada pregunta aparecerá en un modal separado.
+
+**¡Empezamos!** 🚀
+            `)
+            .setFooter({ text: 'Los Ángeles RP | Verificación en progreso' })
+            .setTimestamp();
+
+        const continuarBtn = new ActionRowBuilder()
+            .addComponents(
+                new ButtonBuilder()
+                    .setCustomId('continuar_preguntas')
+                    .setLabel('Comenzar Preguntas RP')
+                    .setStyle(ButtonStyle.Primary)
+                    .setEmoji('🎭')
+            );
+
+        await interaction.reply({ embeds: [confirmEmbed], components: [continuarBtn], ephemeral: true });
 
     } catch (error) {
         console.error('Error en modal 1:', error);
@@ -277,26 +334,14 @@ async function mostrarPreguntaRoleplay(interaction, numeroPregunta) {
         .setCustomId('respuesta_rol')
         .setLabel(preguntasRol[numeroPregunta])
         .setStyle(TextInputStyle.Paragraph)
-        .setPlaceholder('Escribe tu respuesta aquí...')
+        .setPlaceholder(preguntasCompletas[numeroPregunta])
         .setRequired(true)
         .setMaxLength(1000);
 
     const row = new ActionRowBuilder().addComponents(preguntaInput);
     modal.addComponents(row);
 
-    if (interaction.replied) {
-        await interaction.followUp({ content: 'Preparando siguiente pregunta...', ephemeral: true });
-        // Necesitamos usar un método diferente aquí
-        setTimeout(async () => {
-            try {
-                await interaction.user.send({ content: 'Continuemos con las preguntas de roleplay:', embeds: [], components: [] });
-            } catch (error) {
-                console.error('Error enviando DM:', error);
-            }
-        }, 1000);
-    } else {
-        await interaction.showModal(modal);
-    }
+    await interaction.showModal(modal);
 }
 
 async function handleVerificacionModal2(interaction) {
@@ -333,14 +378,22 @@ async function handleVerificacionModal2(interaction) {
 
         if (datosUsuario.pregunta_actual < preguntasRol.length) {
             // Mostrar siguiente pregunta
-            await interaction.reply({ 
-                content: `Pregunta ${datosUsuario.pregunta_actual}/10 completada. Preparando siguiente pregunta...`, 
-                ephemeral: true 
-            });
-            
-            setTimeout(() => {
-                mostrarPreguntaRoleplay(interaction, datosUsuario.pregunta_actual);
-            }, 2000);
+            const nextEmbed = new EmbedBuilder()
+                .setColor(colors.success)
+                .setTitle(`✅ Pregunta ${datosUsuario.pregunta_actual}/10 Completada`)
+                .setDescription('¡Bien! Continuemos con la siguiente pregunta.')
+                .setTimestamp();
+
+            const nextBtn = new ActionRowBuilder()
+                .addComponents(
+                    new ButtonBuilder()
+                        .setCustomId('continuar_preguntas')
+                        .setLabel(`Pregunta ${datosUsuario.pregunta_actual + 1}/10`)
+                        .setStyle(ButtonStyle.Primary)
+                        .setEmoji('📝')
+                );
+
+            await interaction.reply({ embeds: [nextEmbed], components: [nextBtn], ephemeral: true });
         } else {
             // Finalizar verificación
             await finalizarVerificacion(interaction);
@@ -427,6 +480,27 @@ Tu verificación será revisada por el staff en las próximas horas. Recibirás 
 
     } catch (error) {
         console.error('Error finalizando verificación:', error);
+    }
+}
+
+async function handleContinuarPreguntas(interaction) {
+    try {
+        const datosUsuario = verificacionesEnProgreso.get(interaction.user.id);
+        
+        if (!datosUsuario) {
+            const embed = new EmbedBuilder()
+                .setColor(colors.error)
+                .setTitle('❌ Error')
+                .setDescription('Se perdió la información de verificación. Por favor, inicia de nuevo.')
+                .setTimestamp();
+
+            return await interaction.reply({ embeds: [embed], ephemeral: true });
+        }
+
+        await mostrarPreguntaRoleplay(interaction, datosUsuario.pregunta_actual);
+
+    } catch (error) {
+        console.error('Error en continuar preguntas:', error);
     }
 }
 
