@@ -84,7 +84,7 @@ Tu ticket ha sido creado exitosamente. Un miembro del staff te atenderá pronto.
 **Información del ticket:**
 ${categoryData.emoji} **Categoría:** ${categoryData.name}
 📝 **Descripción:** ${categoryData.description}
-⏰ **Creado:** ${new Date().toLocaleString('es-MX')}
+⏰ **Creado:** ${new Date().toLocaleString('en-US', { timeZone: 'America/Los_Angeles' })}
 
 **¿Qué hacer mientras esperas?**
 • Describe tu problema o consulta de manera clara

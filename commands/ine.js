@@ -166,7 +166,7 @@ async function handleVer(interaction) {
             { name: '🎂 Edad', value: ineData.edad ? ineData.edad.toString() : 'No especificado', inline: true },
             { name: '🎮 Foto Roblox', value: ineData.foto_roblox || 'No especificado', inline: true },
             { name: '👮 Creado por', value: `<@${ineData.created_by}>`, inline: true },
-            { name: '📅 Fecha de creación', value: new Date(ineData.created_at).toLocaleDateString('es-US'), inline: true }
+            { name: '📅 Fecha de creación', value: new Date(ineData.created_at).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' }), inline: true }
         ])
         .setTimestamp();
 
@@ -201,7 +201,7 @@ async function handleBorrar(interaction) {
             .setDescription(`Se ha eliminado exitosamente el registro de ${usuario}.`)
             .addFields([
                 { name: '👮 Eliminado por', value: `<@${interaction.user.id}>`, inline: true },
-                { name: '📅 Fecha de eliminación', value: new Date().toLocaleDateString('es-US'), inline: true }
+                { name: '📅 Fecha de eliminación', value: new Date().toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' }), inline: true }
             ])
             .setTimestamp();
 
