@@ -1,4 +1,4 @@
-const { Events, EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require('discord.js');
+const { Events, EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const { createTicketChannel, hasOpenTicket } = require('../utils/tickets');
 const { updateTicketActivity, createVerificacion, getVerificacionByUserId } = require('../database');
 const { colors } = require('../config');
