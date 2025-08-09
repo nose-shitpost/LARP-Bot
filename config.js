@@ -21,22 +21,17 @@ module.exports = {
         'soporte_general': {
             name: 'Soporte General',
             emoji: '🎫',
-            description: 'Soporte técnico y consultas generales'
+            description: 'Consultas y ayuda general'
         },
-        'reportes': {
-            name: 'Reportes',
-            emoji: '📋',
-            description: 'Reportar problemas o infracciones'
+        'asuntos_internos': {
+            name: 'Asuntos Internos',
+            emoji: '⚖️',
+            description: 'Reportes y problemas internos'
         },
-        'sugerencias': {
-            name: 'Sugerencias',
-            emoji: '💡',
-            description: 'Comparte tus ideas y sugerencias'
-        },
-        'ine_ayuda': {
-            name: 'Ayuda con INE',
-            emoji: '📄',
-            description: 'Asistencia con documentos INE'
+        'propietarios': {
+            name: 'Propietarios',
+            emoji: '👑',
+            description: 'Contacto directo con propietarios'
         }
     }
 };

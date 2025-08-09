@@ -1,6 +1,6 @@
 # Overview
 
-This is a Discord bot designed for ticket management and INE (Mexican National Electoral Institute) document assistance for CDMX (Mexico City) and EDOMEX (State of Mexico) communities. The bot provides an interactive ticket system with multiple categories including general support, reports, suggestions, and INE document help. It features automated ticket management with inactivity timeouts, staff role permissions, and a comprehensive database for storing both ticket information and INE user data.
+This is a Discord bot designed for ticket management and INE documentation for the Los Ángeles RP community. The bot provides an interactive ticket system with three main categories: Soporte General, Asuntos Internos, and Propietarios. It features automated ticket management with inactivity timeouts, staff role permissions, and a comprehensive database for storing both ticket information and INE user data with Roblox integration.
 
 # User Preferences
 

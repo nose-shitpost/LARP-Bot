@@ -16,31 +16,25 @@ module.exports = {
                         .setRequired(true))
                 .addStringOption(option =>
                     option.setName('nombre')
-                        .setDescription('Nombre completo')
+                        .setDescription('Nombre de la persona')
                         .setRequired(true))
                 .addStringOption(option =>
-                    option.setName('curp')
-                        .setDescription('CURP (Clave Única de Registro de Población)')
-                        .setRequired(false))
+                    option.setName('apellido')
+                        .setDescription('Apellido de la persona')
+                        .setRequired(true))
                 .addStringOption(option =>
-                    option.setName('clave_elector')
-                        .setDescription('Clave de elector')
-                        .setRequired(false))
+                    option.setName('ciudad')
+                        .setDescription('Ciudad de residencia')
+                        .setRequired(true))
+                .addIntegerOption(option =>
+                    option.setName('edad')
+                        .setDescription('Edad de la persona')
+                        .setRequired(true)
+                        .setMinValue(18)
+                        .setMaxValue(100))
                 .addStringOption(option =>
-                    option.setName('vigencia')
-                        .setDescription('Fecha de vigencia (DD/MM/YYYY)')
-                        .setRequired(false))
-                .addStringOption(option =>
-                    option.setName('estado')
-                        .setDescription('Estado de residencia')
-                        .setRequired(false)
-                        .addChoices(
-                            { name: 'Ciudad de México', value: 'CDMX' },
-                            { name: 'Estado de México', value: 'EDOMEX' }
-                        ))
-                .addStringOption(option =>
-                    option.setName('municipio')
-                        .setDescription('Municipio o alcaldía')
+                    option.setName('foto_roblox')
+                        .setDescription('URL de la foto de Roblox')
                         .setRequired(false)))
         .addSubcommand(subcommand =>
             subcommand
@@ -96,11 +90,10 @@ module.exports = {
 async function handleCrear(interaction) {
     const usuario = interaction.options.getUser('usuario');
     const nombre = interaction.options.getString('nombre');
-    const curp = interaction.options.getString('curp');
-    const claveElector = interaction.options.getString('clave_elector');
-    const vigencia = interaction.options.getString('vigencia');
-    const estado = interaction.options.getString('estado');
-    const municipio = interaction.options.getString('municipio');
+    const apellido = interaction.options.getString('apellido');
+    const ciudad = interaction.options.getString('ciudad');
+    const edad = interaction.options.getInteger('edad');
+    const fotoRoblox = interaction.options.getString('foto_roblox');
 
     // Verificar si ya existe un registro
     const existingINE = await getINEByUserId(usuario.id);
@@ -116,12 +109,11 @@ async function handleCrear(interaction) {
 
     const ineData = {
         user_id: usuario.id,
-        name: nombre,
-        curp: curp || null,
-        clave_elector: claveElector || null,
-        vigencia: vigencia || null,
-        estado: estado || null,
-        municipio: municipio || null,
+        nombre: nombre,
+        apellido: apellido,
+        ciudad: ciudad,
+        edad: edad,
+        foto_roblox: fotoRoblox || null,
         created_by: interaction.user.id
     };
 
@@ -133,14 +125,17 @@ async function handleCrear(interaction) {
         .setDescription(`Se ha creado el registro INE para ${usuario}`)
         .addFields([
             { name: '👤 Nombre', value: nombre, inline: true },
-            { name: '📄 CURP', value: curp || 'No especificado', inline: true },
-            { name: '🗳️ Clave Elector', value: claveElector || 'No especificado', inline: true },
-            { name: '📅 Vigencia', value: vigencia || 'No especificado', inline: true },
-            { name: '🏛️ Estado', value: estado || 'No especificado', inline: true },
-            { name: '🏘️ Municipio', value: municipio || 'No especificado', inline: true },
+            { name: '👤 Apellido', value: apellido, inline: true },
+            { name: '🏙️ Ciudad', value: ciudad, inline: true },
+            { name: '🎂 Edad', value: edad.toString(), inline: true },
+            { name: '🎮 Foto Roblox', value: fotoRoblox || 'No especificado', inline: true },
             { name: '👮 Creado por', value: `<@${interaction.user.id}>`, inline: true }
         ])
         .setTimestamp();
+
+    if (fotoRoblox) {
+        successEmbed.setThumbnail(fotoRoblox);
+    }
 
     await interaction.reply({ embeds: [successEmbed] });
 }
@@ -165,16 +160,19 @@ async function handleVer(interaction) {
         .setTitle('📄 Información INE')
         .setDescription(`Registro INE de ${usuario}`)
         .addFields([
-            { name: '👤 Nombre', value: ineData.name, inline: true },
-            { name: '📄 CURP', value: ineData.curp || 'No especificado', inline: true },
-            { name: '🗳️ Clave Elector', value: ineData.clave_elector || 'No especificado', inline: true },
-            { name: '📅 Vigencia', value: ineData.vigencia || 'No especificado', inline: true },
-            { name: '🏛️ Estado', value: ineData.estado || 'No especificado', inline: true },
-            { name: '🏘️ Municipio', value: ineData.municipio || 'No especificado', inline: true },
+            { name: '👤 Nombre', value: ineData.nombre, inline: true },
+            { name: '👤 Apellido', value: ineData.apellido, inline: true },
+            { name: '🏙️ Ciudad', value: ineData.ciudad, inline: true },
+            { name: '🎂 Edad', value: ineData.edad.toString(), inline: true },
+            { name: '🎮 Foto Roblox', value: ineData.foto_roblox || 'No especificado', inline: true },
             { name: '👮 Creado por', value: `<@${ineData.created_by}>`, inline: true },
             { name: '📅 Fecha de creación', value: new Date(ineData.created_at).toLocaleDateString('es-MX'), inline: true }
         ])
         .setTimestamp();
+
+    if (ineData.foto_roblox) {
+        infoEmbed.setThumbnail(ineData.foto_roblox);
+    }
 
     await interaction.reply({ embeds: [infoEmbed] });
 }

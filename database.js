@@ -21,12 +21,11 @@ function initDatabase() {
     db.run(`CREATE TABLE IF NOT EXISTS ine_data (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id TEXT NOT NULL,
-        name TEXT NOT NULL,
-        curp TEXT,
-        clave_elector TEXT,
-        vigencia TEXT,
-        estado TEXT,
-        municipio TEXT,
+        nombre TEXT NOT NULL,
+        apellido TEXT NOT NULL,
+        ciudad TEXT NOT NULL,
+        edad INTEGER NOT NULL,
+        foto_roblox TEXT,
         created_by TEXT NOT NULL,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -96,11 +95,11 @@ function getInactiveTickets(timeLimit) {
 // Funciones para INE
 function createINE(ineData) {
     return new Promise((resolve, reject) => {
-        const { user_id, name, curp, clave_elector, vigencia, estado, municipio, created_by } = ineData;
+        const { user_id, nombre, apellido, ciudad, edad, foto_roblox, created_by } = ineData;
         db.run(
-            `INSERT INTO ine_data (user_id, name, curp, clave_elector, vigencia, estado, municipio, created_by) 
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            [user_id, name, curp, clave_elector, vigencia, estado, municipio, created_by],
+            `INSERT INTO ine_data (user_id, nombre, apellido, ciudad, edad, foto_roblox, created_by) 
+             VALUES (?, ?, ?, ?, ?, ?, ?)`,
+            [user_id, nombre, apellido, ciudad, edad, foto_roblox, created_by],
             function(err) {
                 if (err) reject(err);
                 else resolve(this.lastID);

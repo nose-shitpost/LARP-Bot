@@ -18,7 +18,7 @@ module.exports = {
             // Crear embed del panel
             const panelEmbed = new EmbedBuilder()
                 .setColor(colors.primary)
-                .setTitle('🎫 Panel de Tickets - CDMX/EDOMEX')
+                .setTitle('🎫 Panel de Tickets - Los Ángeles RP')
                 .setDescription(`
 **¡Bienvenido al sistema de tickets!**
 
@@ -33,7 +33,7 @@ ${Object.values(ticketCategories).map(cat => `${cat.emoji} **${cat.name}** - ${c
 • Usa los tickets responsablemente
                 `)
                 .setThumbnail('https://cdn.discordapp.com/emojis/123456789012345678.png?v=1') // Placeholder
-                .setFooter({ text: 'Sistema de Tickets | CDMX-EDOMEX' })
+                .setFooter({ text: 'Sistema de Tickets | Los Ángeles RP' })
                 .setTimestamp();
 
             // Crear botones

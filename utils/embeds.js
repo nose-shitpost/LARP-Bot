@@ -94,7 +94,7 @@ ${categoryData.emoji} **Categoría:** ${categoryData.name}
 **Nota:** Los tickets inactivos se cerrarán automáticamente después de 24 horas.
         `)
         .setThumbnail(user.displayAvatarURL())
-        .setFooter({ text: 'Sistema de Tickets | CDMX-EDOMEX' })
+        .setFooter({ text: 'Sistema de Tickets | Los Ángeles RP' })
         .setTimestamp();
 }
 
