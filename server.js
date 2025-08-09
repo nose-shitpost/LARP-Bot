@@ -25,7 +25,7 @@ app.get('/health', (req, res) => {
 // Iniciar servidor web
 app.listen(port, '0.0.0.0', () => {
     console.log(`🌐 Servidor web funcionando en puerto ${port}`);
-    console.log(`📡 URL para UptimeRobot: https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`);
+    console.log(`📡 URL para UptimeRobot: https://${process.env.REPLIT_DOMAINS}`);
 });
 
 module.exports = app;
