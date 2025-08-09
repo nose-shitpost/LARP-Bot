@@ -9,7 +9,10 @@ module.exports = {
         // Registrar comandos slash
         try {
             const commands = [];
+            
+            console.log(`📝 Comandos cargados: ${client.commands.size}`);
             client.commands.forEach(command => {
+                console.log(`  • ${command.data.name}`);
                 commands.push(command.data.toJSON());
             });
 
@@ -24,14 +27,14 @@ module.exports = {
                     Routes.applicationGuildCommands(clientId, guildId),
                     { body: commands }
                 );
-                console.log(`✅ Comandos registrados para el servidor ${guildId}`);
+                console.log(`✅ ${commands.length} comandos registrados para el servidor ${guildId}`);
             } else {
-                // Registrar comandos globalmente
+                // Registrar comandos globalmente (puede tardar hasta 1 hora)
                 await rest.put(
                     Routes.applicationCommands(clientId),
                     { body: commands }
                 );
-                console.log('✅ Comandos registrados globalmente');
+                console.log(`✅ ${commands.length} comandos registrados globalmente (puede tardar hasta 1 hora)`);
             }
         } catch (error) {
             console.error('Error al registrar comandos:', error);
