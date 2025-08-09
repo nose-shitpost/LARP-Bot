@@ -44,6 +44,9 @@ for (const file of eventFiles) {
 const { initDatabase } = require('./database');
 initDatabase();
 
+// Iniciar servidor web para UptimeRobot
+require('./server');
+
 // Auto-cierre de tickets inactivos (verificar cada 30 minutos)
 setInterval(async () => {
     const { checkInactiveTickets } = require('./utils/tickets');

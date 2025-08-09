@@ -39,3 +39,7 @@ author = "agent"
 [[workflows.workflow.tasks]]
 task = "shell.exec"
 args = "npm install discord.js dotenv sqlite3"
+
+[[ports]]
+localPort = 3000
+externalPort = 80
