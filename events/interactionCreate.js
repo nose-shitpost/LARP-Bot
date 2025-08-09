@@ -46,6 +46,9 @@ module.exports = {
                 await handleContinuarPreguntas(interaction);
             } else if (interaction.customId.startsWith('aprobar_') || interaction.customId.startsWith('rechazar_') || interaction.customId.startsWith('ver_completa_')) {
                 await handleVerificacionStaff(interaction);
+            } else if (interaction.customId.startsWith('votacion_')) {
+                const { manejarVoto } = require('../commands/votacion');
+                await manejarVoto(interaction);
             }
         }
 
